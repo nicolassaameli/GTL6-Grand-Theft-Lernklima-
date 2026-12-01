@@ -510,12 +510,33 @@
       box-shadow: 0 -6px 0 -2px var(--hair, #503e48), 5px 5px 0 -6px #282d3c, 13px 5px 0 -6px #282d3c;
       content: "";
     }
+    .student::after {
+      position: absolute;
+      top: -25px;
+      right: -9px;
+      width: 9px;
+      height: 13px;
+      background: #7be0f6;
+      clip-path: polygon(50% 0, 100% 65%, 90% 100%, 10% 100%, 0 65%);
+      content: "";
+      opacity: 0;
+    }
     .student-one { left: 19%; --shirt: #668fbd; --hair: #533c40; }
     .student-two { left: 34%; --shirt: #d7785d; --hair: #382f3c; }
     .student-three { right: 27%; --shirt: #d8b653; --hair: #704633; }
     .student-four { right: 13%; --shirt: #9274b7; --hair: #403c4d; }
     .student.react-warm { transform: translateY(-7px); }
-    .student.react-cool { transform: translateY(3px); }
+    .student.react-warm::after { opacity: 1; animation: sweat-drop 650ms steps(2, end) infinite; }
+    .classroom.overheated .student.react-warm::after {
+      width: 12px;
+      height: 17px;
+      box-shadow: -12px 8px 0 -2px #7be0f6;
+      animation-duration: 400ms;
+    }
+    @keyframes sweat-drop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
     .climate-hud {
       position: absolute;
       z-index: 7;
@@ -689,7 +710,6 @@
       .answer-key { width: 26px; height: 26px; flex-basis: 26px; font-size: 13px; }
       .student { transform: scale(.8); transform-origin: bottom center; }
       .student.react-warm { transform: scale(.8) translateY(-7px); }
-      .student.react-cool { transform: scale(.8) translateY(3px); }
       .result-face { width: 40px; height: 40px; flex-basis: 40px; }
       .next-question { padding: 8px 10px; font-size: 10px; }
     }
@@ -985,7 +1005,7 @@
         icon: "📣",
         options: [
           { text: "Du schreist.", effect: 2 },
-          { text: "Du weinst.", effect: -1 },
+          { text: "Du weinst.", effect: 2 },
           { text: "Du wirst selber ruhig.", effect: 0 }
         ]
       },
@@ -1003,7 +1023,7 @@
         icon: "🍔",
         options: [
           { text: "Du haust rein: Die Lernenden dürfen nicht essen, du schon.", effect: 2 },
-          { text: "Du verlässt den Unterricht, um draussen zu essen.", effect: -2 },
+          { text: "Du verlässt den Unterricht, um draussen zu essen.", effect: 2 },
           { text: "Du sagst dir: «Reiss dich mal zusammen, ey!»", effect: 2 }
         ]
       },
@@ -1021,14 +1041,14 @@
         options: [
           { text: "Du lachst laut: «Was für ein Depp!»", effect: 2 },
           { text: "Du lässt Peter ausreden und gehst in der nächsten Frage korrigierend auf seine Rückmeldung ein.", effect: 0 },
-          { text: "Du ignorierst seine Antwort.", effect: -2 }
+          { text: "Du ignorierst seine Antwort.", effect: 2 }
         ]
       },
       {
         prompt: "Du schreibst eine Prüfung für deine Klasse. Welches Niveau setzt du an?",
         icon: "📄",
         options: [
-          { text: "Einfach. Die Lernenden sollen gute Noten haben.", effect: -1 },
+          { text: "Einfach. Die Lernenden sollen gute Noten haben.", effect: 1 },
           { text: "Mega schwer. Denen wirst du es zeigen.", effect: 2 },
           { text: "Eine schwierige Einstiegsfrage und danach Aufgaben auf unterschiedlichen Niveaus.", effect: 0 }
         ]
@@ -1039,7 +1059,7 @@
         options: [
           { text: "Du gibst Kevina die Schuld. Sie wird sich schon nicht wehren.", effect: 2 },
           { text: "Du entschuldigst dich und bringst eine neue Lösung.", effect: 0 },
-          { text: "Du tust so, als wäre nichts passiert. Die Lernenden haben das falsch im Kopf.", effect: -2 }
+          { text: "Du tust so, als wäre nichts passiert. Die Lernenden haben das falsch im Kopf.", effect: 2 }
         ]
       }
     ];
@@ -1074,15 +1094,12 @@
 
     function renderClimate() {
       temperature.textContent = String(currentTemperature);
-      climateState.textContent = currentTemperature <= 15
-        ? "ZU KALT"
-        : currentTemperature >= 27
-          ? "ZU HEISS"
-          : currentTemperature < 19
-            ? "KÜHL"
-            : currentTemperature > 23
-              ? "WARM"
-              : "WOHLFÜHLZONE";
+      climateState.textContent = currentTemperature >= 27
+        ? "ZU HEISS"
+        : currentTemperature >= 24
+          ? "WIRD HEISS"
+          : "WOHLFÜHLZONE";
+      classroom.classList.toggle("overheated", currentTemperature >= 25);
     }
 
     function renderQuestion() {
@@ -1109,21 +1126,16 @@
     function chooseAnswer(option) {
       currentTemperature += option.effect;
       renderClimate();
-      gameOver = currentTemperature <= 15 || currentTemperature >= 27;
+      gameOver = currentTemperature >= 27;
       gameComplete = !gameOver && questionIndex === questions.length - 1;
 
       if (gameOver) {
-        const tooHot = currentTemperature >= 27;
-        resultLabel.textContent = tooHot ? "ZU HEISS — GAME OVER" : "ZU KALT — GAME OVER";
-        resultCopy.textContent = tooHot
-          ? "Das Klassenklima ist zu aufgeheizt. Die Runde ist vorbei."
-          : "Das Klassenklima ist zu abgekühlt. Die Runde ist vorbei.";
-        resultFace.textContent = tooHot ? "♨" : "❄";
+        resultLabel.textContent = "ZU HEISS — GAME OVER";
+        resultCopy.textContent = "Das Klassenklima ist zu aufgeheizt. Die Runde ist vorbei.";
+        resultFace.textContent = "♨";
         openQuestion.hidden = true;
-        gameOverEyebrow.textContent = tooHot ? "DAS KLASSENKLIMA IST ZU HEISS" : "DAS KLASSENKLIMA IST ZU KALT";
-        gameOverMessage.textContent = tooHot
-          ? "Die Stimmung hat sich zu stark aufgeheizt."
-          : "Das Klassenklima ist zu stark abgekühlt.";
+        gameOverEyebrow.textContent = "DAS KLASSENKLIMA IST ZU HEISS";
+        gameOverMessage.textContent = "Die Stimmung hat sich zu stark aufgeheizt.";
         gameOverTemperature.textContent = String(currentTemperature);
       } else if (gameComplete) {
         resultLabel.textContent = "ALLE FRAGEN GESCHAFFT";
@@ -1131,23 +1143,16 @@
         resultFace.textContent = "★";
         openQuestion.textContent = "NOCHMAL SPIELEN";
       } else {
-        resultLabel.textContent = option.effect === 0
-          ? "GUTE BALANCE"
-          : option.effect > 0
-            ? "ES WIRD WÄRMER"
-            : "ES WIRD KÜHLER";
+        resultLabel.textContent = option.effect === 0 ? "GUTE BALANCE" : "ES WIRD WÄRMER";
         resultCopy.textContent = option.effect === 0
           ? "Das Klima bleibt angenehm. Achtet weiter aufeinander."
-          : option.effect > 0
-            ? "Die Stimmung heizt sich auf."
-            : "Die Stimmung kühlt ab.";
+          : "Die Stimmung heizt sich auf.";
         openQuestion.textContent = `NÄCHSTE FRAGE ${questionIndex + 2} →`;
-        resultFace.textContent = option.effect === 0 ? "☺" : option.effect > 0 ? "♨" : "❄";
+        resultFace.textContent = option.effect === 0 ? "☺" : "♨";
       }
 
       students.forEach((student) => {
-        student.classList.toggle("react-warm", option.effect > 0);
-        student.classList.toggle("react-cool", option.effect < 0);
+        student.classList.toggle("react-warm", currentTemperature > 21);
       });
       popup.hidden = true;
       classroom.classList.remove("showing-question");
@@ -1186,7 +1191,7 @@
         resultCopy.textContent = "Alles im grünen Bereich. Wie geht es der Klasse?";
         resultFace.textContent = "☺";
         students.forEach((student) => {
-          student.classList.remove("react-warm", "react-cool");
+          student.classList.remove("react-warm");
         });
       } else {
         questionIndex += 1;
