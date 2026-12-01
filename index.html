@@ -161,13 +161,6 @@
       font-size: 36px;
       text-shadow: 3px 3px 0 #22483f;
     }
-    .board-placeholder {
-      position: absolute;
-      right: 12px;
-      bottom: 8px;
-      color: #b7d5c2;
-      font-size: 8px;
-    }
     .poster {
       position: absolute;
       top: 35px;
@@ -388,7 +381,6 @@
     .board { top: 34px; height: 190px; padding: 20px 24px; border-width: 10px; }
     .board-label { font-size: 13px; }
     .board-symbol { height: 112px; font-size: 64px; }
-    .board-placeholder { right: 16px; bottom: 11px; font-size: 11px; }
     .poster { top: 47px; width: 68px; height: 94px; font-size: 31px; }
     .floor { height: 100px; }
     .desk { bottom: 34px; width: 150px; height: 47px; border-width: 5px; }
@@ -430,7 +422,6 @@
       .room-heading strong { font-size: 12px; }
       .board { height: 150px; padding: 13px; }
       .board-symbol { height: 83px; font-size: 48px; }
-      .board-placeholder { font-size: 9px; }
     }
 
     @media (max-width: 540px) {
@@ -441,7 +432,6 @@
       .board { top: 22px; left: 29%; width: 55%; height: 112px; padding: 10px; }
       .board-label { font-size: 9px; }
       .board-symbol { height: 65px; font-size: 36px; }
-      .board-placeholder { right: 10px; bottom: 7px; font-size: 7px; }
       .poster { top: 28px; right: 3%; width: 48px; height: 64px; font-size: 22px; }
       .desk { width: 83px; height: 34px; border-width: 4px; }
       .desk.one { left: 5%; }
@@ -623,6 +613,51 @@
       from { opacity: 0; transform: translate(-50%, -50%) rotate(-3deg) scale(.7); }
       to { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg) scale(1); }
     }
+    .scene-animation {
+      position: absolute;
+      z-index: 11;
+      top: 50%;
+      left: 50%;
+      display: none;
+      width: min(820px, calc(100% - 48px));
+      gap: 12px;
+      justify-items: center;
+      padding: 20px 24px 16px;
+      transform: translate(-50%, -50%);
+      border: 4px solid var(--yellow);
+      background: #202b3df5;
+      box-shadow: 8px 8px 0 #111a2b;
+      text-align: center;
+    }
+    .scene-animation[hidden] { display: none !important; }
+    .classroom.playing-scene .scene-animation { display: grid; animation: scene-enter 350ms ease-out; }
+    .scene-animation-label { color: var(--mint); font-size: 13px; letter-spacing: 2px; }
+    .scene-animation .scene-art {
+      grid-area: unset;
+      width: min(520px, 100%);
+      height: 150px;
+      margin: 0;
+    }
+    .scene-animation .popup-symbol { width: 112px; height: 112px; font-size: 78px; }
+    .scene-animation .scene-actor { font-size: 46px; }
+    .scene-animation .scene-actor-one { top: 50%; left: 14%; transform: translateY(-50%); }
+    .scene-animation .scene-actor-two { top: 50%; right: 14%; bottom: auto; transform: translateY(-50%); }
+    .scene-caption { color: var(--ink); font-size: clamp(22px, 3vw, 34px); font-weight: 900; line-height: 1.2; }
+    .scene-progress { width: 100%; height: 8px; overflow: hidden; background: #39465a; }
+    .scene-progress span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: var(--mint);
+      animation: scene-progress 3s linear forwards;
+    }
+    @keyframes scene-enter {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(.92); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes scene-progress {
+      to { width: 100%; }
+    }
     .question-popup {
       position: absolute;
       z-index: 10;
@@ -660,7 +695,6 @@
       box-shadow: 3px 3px 0 #111a2b;
     }
     .question-popup h2 { margin: 0; color: var(--ink); font-size: clamp(23px, 3vw, 36px); line-height: 1.2; }
-    .popup-hint { margin: 0; color: #c2cbd1; font-size: 15px; }
     .popup-answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 5px; }
     .popup-answer {
       display: flex;
@@ -699,7 +733,6 @@
       .popup-symbol { width: 90px; height: 90px; font-size: 64px; }
       .board-symbol { font-size: 76px; }
       .question-popup h2 { font-size: 28px; }
-      .popup-hint { font-size: 13px; }
       .popup-answer { min-height: 64px; padding: 9px; font-size: 13px; }
     }
 
@@ -730,7 +763,6 @@
       .popup-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
       .question-popup { gap: 8px; padding: 15px; }
       .question-popup h2 { font-size: 21px; }
-      .popup-hint { font-size: 12px; }
       .popup-answer { min-height: 55px; gap: 6px; padding: 7px; font-size: 11px; }
       .answer-key { width: 26px; height: 26px; flex-basis: 26px; font-size: 13px; }
       .student { transform: scale(.8); transform-origin: bottom center; }
@@ -852,35 +884,64 @@
 
     .question-popup {
       width: min(1100px, calc(100% - 32px));
-      grid-template-columns: 144px minmax(0, 1fr);
+      grid-template-columns: 220px minmax(0, 1fr);
       grid-template-areas:
         "top top"
         "icon title"
-        "icon hint"
         "answers answers";
       align-items: center;
       gap: 16px 22px;
       padding: clamp(24px, 3.5vw, 48px);
     }
     .popup-topline { grid-area: top; font-size: 15px; }
-    .popup-symbol {
+    .question-popup .popup-symbol { grid-area: icon; }
+    .scene-art {
       grid-area: icon;
-      width: 144px;
-      height: 144px;
+      position: relative;
+      display: grid;
+      width: 220px;
+      height: 180px;
       margin: 0 auto;
-      font-size: 100px;
+      place-items: center;
+      border: 3px solid #647083;
+      background:
+        repeating-linear-gradient(0deg, #25344b 0 3px, transparent 3px 7px),
+        #182536;
+      box-shadow: 4px 4px 0 #111a2b;
+      overflow: hidden;
     }
+    .scene-art::before {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 49%, #ffffff0b 50%, transparent 51%);
+      background-size: 24px 24px;
+      content: "";
+    }
+    .popup-symbol {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      width: 112px;
+      height: 112px;
+      place-items: center;
+      font-size: 78px;
+      line-height: 1;
+      text-shadow: 3px 3px 0 #111a2b;
+    }
+    .scene-actor {
+      position: absolute;
+      z-index: 2;
+      font-size: 36px;
+      line-height: 1;
+      filter: drop-shadow(2px 2px 0 #111a2b);
+    }
+    .scene-actor-one { top: 8px; left: 8px; }
+    .scene-actor-two { right: 8px; bottom: 8px; }
     .question-popup h2 {
       grid-area: title;
       align-self: end;
       font-size: clamp(36px, 3.8vw, 48px);
       line-height: 1.15;
-      text-align: left;
-    }
-    .popup-hint {
-      grid-area: hint;
-      align-self: start;
-      font-size: 18px;
       text-align: left;
     }
     .popup-answers { grid-area: answers; gap: 14px; margin-top: 0; }
@@ -889,21 +950,28 @@
     .board-symbol { font-size: 96px; }
 
     @media (min-width: 761px) and (max-height: 800px) {
-      .question-popup { grid-template-columns: 120px minmax(0, 1fr); gap: 12px 20px; padding: 22px 30px; }
+      .question-popup { grid-template-columns: 190px minmax(0, 1fr); gap: 12px 20px; padding: 22px 30px; }
       .popup-topline { font-size: 14px; }
-      .popup-symbol { width: 120px; height: 120px; font-size: 84px; }
+      .scene-art { width: 190px; height: 148px; }
+      .popup-symbol { width: 100px; height: 100px; font-size: 70px; }
+      .scene-actor { font-size: 31px; }
       .question-popup h2 { font-size: 36px; }
-      .popup-hint { font-size: 16px; }
       .popup-answers { gap: 12px; }
       .popup-answer { min-height: 76px; padding: 12px; font-size: 16px; }
       .board-symbol { font-size: 88px; }
     }
 
     @media (max-width: 760px) {
-      .question-popup { grid-template-columns: 104px minmax(0, 1fr); gap: 10px 14px; padding: 20px; }
-      .popup-symbol { width: 104px; height: 104px; font-size: 72px; }
+      .question-popup { grid-template-columns: 170px minmax(0, 1fr); gap: 10px 14px; padding: 20px; }
+      .scene-art { width: 170px; height: 130px; }
+      .popup-symbol { width: 92px; height: 92px; font-size: 64px; }
+      .scene-actor { font-size: 29px; }
+      .scene-animation { width: calc(100% - 32px); gap: 9px; padding: 16px; }
+      .scene-animation .scene-art { width: min(440px, 100%); height: 130px; }
+      .scene-animation .popup-symbol { width: 96px; height: 96px; font-size: 68px; }
+      .scene-animation .scene-actor { font-size: 38px; }
+      .scene-caption { font-size: 24px; }
       .question-popup h2 { font-size: 30px; }
-      .popup-hint { font-size: 14px; }
       .popup-answers { gap: 9px; }
       .popup-answer { min-height: 68px; padding: 9px; font-size: 14px; }
       .answer-key { width: 32px; height: 32px; flex-basis: 32px; font-size: 16px; }
@@ -913,14 +981,22 @@
     @media (max-width: 540px) {
       .question-popup {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "top" "icon" "title" "hint" "answers";
+        grid-template-areas: "top" "icon" "title" "answers";
         gap: 9px;
         padding: 16px;
       }
+      .scene-art { width: min(220px, 100%); height: 142px; }
+      .popup-symbol { width: 94px; height: 94px; font-size: 66px; }
+      .scene-actor { font-size: 30px; }
+      .scene-animation { width: calc(100% - 20px); gap: 8px; padding: 13px; }
+      .scene-animation-label { font-size: 10px; }
+      .scene-animation .scene-art { height: 108px; }
+      .scene-animation .popup-symbol { width: 78px; height: 78px; font-size: 54px; }
+      .scene-animation .scene-actor { font-size: 30px; }
+      .scene-caption { font-size: 18px; }
       .popup-topline { font-size: 11px; }
       .popup-symbol { width: 88px; height: 88px; font-size: 62px; }
       .question-popup h2 { align-self: auto; font-size: 24px; text-align: center; }
-      .popup-hint { font-size: 12px; text-align: center; }
       .popup-answer { min-height: 58px; gap: 6px; padding: 8px; font-size: 12px; }
       .answer-key { width: 27px; height: 27px; flex-basis: 27px; font-size: 14px; }
       .board-symbol { font-size: 54px; }
@@ -978,7 +1054,6 @@
           <div class="board">
             <div class="board-label">TAGESFRAGE</div>
             <div class="board-symbol" id="board-symbol" aria-hidden="true">📣</div>
-            <div class="board-placeholder">SYMBOL ZUR FRAGE</div>
           </div>
           <div class="poster" aria-hidden="true">☼</div>
           <div class="floor"></div>
@@ -1005,6 +1080,16 @@
             <button class="next-question" id="open-question" type="button" aria-expanded="true" aria-controls="question-popup" hidden>WEITER</button>
           </div>
           <div class="mistake-reaction" id="mistake-reaction" role="status" aria-live="assertive" hidden></div>
+          <div class="scene-animation" id="scene-animation" role="status" aria-live="polite" hidden>
+            <div class="scene-animation-label">DIE SITUATION</div>
+            <div class="scene-art" aria-hidden="true">
+              <span class="scene-actor scene-actor-one" id="scene-actor-one"></span>
+              <div class="popup-symbol" id="scene-symbol"></div>
+              <span class="scene-actor scene-actor-two" id="scene-actor-two"></span>
+            </div>
+            <div class="scene-caption" id="scene-caption"></div>
+            <div class="scene-progress" aria-hidden="true"><span></span></div>
+          </div>
           <section class="question-popup" id="question-popup" role="dialog" aria-modal="true" aria-labelledby="question-title" hidden>
             <div class="popup-topline">
               <span>KLASSENFRAGE</span>
@@ -1012,7 +1097,6 @@
             </div>
             <div class="popup-symbol" id="question-symbol" aria-hidden="true">📣</div>
             <h2 id="question-title"></h2>
-            <p class="popup-hint">Das Symbol dazu steht auf der Wandtafel.</p>
             <div class="popup-answers" id="answer-list" aria-label="Antwortmöglichkeiten"></div>
           </section>
         </div>
@@ -1029,6 +1113,8 @@
       {
         prompt: "Die Klasse ist unruhig. Was machst du?",
         icon: "📣",
+        scene: ["👩‍🏫", "😵‍💫"],
+        caption: "Die Klasse wird immer lauter.",
         options: [
           { text: "Du schreist.", effect: 2 },
           { text: "Du weinst.", effect: 2 },
@@ -1038,6 +1124,8 @@
       {
         prompt: "Verschiedene Lernstile: Kevin meldet sich sehr oft, Kevina gar nicht. Wie reagierst du?",
         icon: "💞",
+        scene: ["🙋‍♂️", "🙍‍♀️"],
+        caption: "Kevin meldet sich oft. Kevina kommt kaum zu Wort.",
         options: [
           { text: "Du sagst Kevin, dass er dein Lieblingsschüler und ein Vorbild für die anderen ist.", effect: 2 },
           { text: "Du lässt Kevin sprechen und achtest darauf, ob Kevina auch zu Wort kommt.", effect: 0 },
@@ -1047,6 +1135,8 @@
       {
         prompt: "Essen und Trinken sind im Klassenzimmer verboten. Du hast trotzdem Hunger. Was machst du?",
         icon: "🍔",
+        scene: ["🧑‍🏫", "🚫"],
+        caption: "Du hast Hunger, aber Essen ist im Klassenzimmer verboten.",
         options: [
           { text: "Du haust rein: Die Lernenden dürfen nicht essen, du schon.", effect: 2 },
           { text: "Du verlässt den Unterricht, um draussen zu essen.", effect: 2 },
@@ -1056,6 +1146,8 @@
       {
         prompt: "Kevina hat die Prüfung verhauen und weint. Was machst du?",
         icon: "💧",
+        scene: ["😢", "🤝"],
+        caption: "Kevina weint nach der Prüfung.",
         options: [
           { text: "Du fragst Kevina, ob sie mit jemandem den Raum verlassen möchte, um sich zu beruhigen.", effect: 0 },
           { text: "Du sagst Kevina, sie soll ruhig sein und nicht stören.", effect: 2 }
@@ -1064,6 +1156,8 @@
       {
         prompt: "Peter sagt etwas Falsches. Wie reagierst du?",
         icon: "💬",
+        scene: ["🗣️", "👂"],
+        caption: "Peter gibt eine falsche Antwort.",
         options: [
           { text: "Du lachst laut: «Was für ein Depp!»", effect: 2 },
           { text: "Du lässt Peter ausreden und gehst in der nächsten Frage korrigierend auf seine Rückmeldung ein.", effect: 0 },
@@ -1073,6 +1167,8 @@
       {
         prompt: "Du schreibst eine Prüfung für deine Klasse. Welches Niveau setzt du an?",
         icon: "📄",
+        scene: ["📝", "📊"],
+        caption: "Deine Klasse steht vor einer Prüfung.",
         options: [
           { text: "Einfach. Die Lernenden sollen gute Noten haben.", effect: 1 },
           { text: "Mega schwer. Denen wirst du es zeigen.", effect: 2 },
@@ -1082,6 +1178,8 @@
       {
         prompt: "Du sollst etwas organisieren und hast es vergessen. Was machst du?",
         icon: "🧠",
+        scene: ["📅", "😳"],
+        caption: "Du bemerkst: Die Organisation ist vergessen gegangen.",
         options: [
           { text: "Du gibst Kevina die Schuld. Sie wird sich schon nicht wehren.", effect: 2 },
           { text: "Du entschuldigst dich und bringst eine neue Lösung.", effect: 0 },
@@ -1104,6 +1202,11 @@
     const questionNumber = document.querySelector("#question-number");
     const questionTitle = document.querySelector("#question-title");
     const questionSymbol = document.querySelector("#question-symbol");
+    const sceneSymbol = document.querySelector("#scene-symbol");
+    const sceneActorOne = document.querySelector("#scene-actor-one");
+    const sceneActorTwo = document.querySelector("#scene-actor-two");
+    const sceneCaption = document.querySelector("#scene-caption");
+    const sceneAnimation = document.querySelector("#scene-animation");
     const boardSymbol = document.querySelector("#board-symbol");
     const answerList = document.querySelector("#answer-list");
     const temperature = document.querySelector("#temperature");
@@ -1119,6 +1222,8 @@
     let gameOver = false;
     let gameComplete = false;
     let nextQuestionTimer = null;
+    let sceneTimer = null;
+    const sceneDuration = 3000;
 
     function renderClimate() {
       temperature.textContent = String(currentTemperature);
@@ -1135,6 +1240,10 @@
       questionNumber.textContent = `${String(questionIndex + 1).padStart(2, "0")} / ${String(questions.length).padStart(2, "0")}`;
       questionTitle.textContent = question.prompt;
       questionSymbol.textContent = question.icon;
+      sceneSymbol.textContent = question.icon;
+      sceneActorOne.textContent = question.scene[0];
+      sceneActorTwo.textContent = question.scene[1];
+      sceneCaption.textContent = question.caption;
       boardSymbol.textContent = question.icon;
       answerList.replaceChildren();
 
@@ -1149,6 +1258,30 @@
         button.addEventListener("click", () => chooseAnswer(option));
         answerList.append(button);
       });
+    }
+
+    function showQuestion() {
+      sceneTimer = null;
+      sceneAnimation.hidden = true;
+      classroom.classList.remove("playing-scene");
+      classroom.classList.add("showing-question");
+      popup.hidden = false;
+      openQuestion.setAttribute("aria-expanded", "true");
+      popup.querySelector(".popup-answer").focus();
+    }
+
+    function playCurrentScene() {
+      if (sceneTimer !== null) {
+        window.clearTimeout(sceneTimer);
+      }
+      popup.hidden = true;
+      sceneAnimation.hidden = false;
+      mistakeReaction.hidden = true;
+      classroom.classList.remove("showing-question");
+      classroom.classList.add("playing-scene");
+      openQuestion.hidden = true;
+      openQuestion.setAttribute("aria-expanded", "false");
+      sceneTimer = window.setTimeout(showQuestion, sceneDuration);
     }
 
     function chooseAnswer(option) {
@@ -1179,7 +1312,7 @@
         resultCopy.textContent = option.effect === 0
           ? "Das Klima bleibt angenehm. Achtet weiter aufeinander."
           : "Die Stimmung heizt sich auf.";
-        openQuestion.textContent = `NÄCHSTE FRAGE ${questionIndex + 2} →`;
+        openQuestion.textContent = "NÄCHSTE SZENE";
         resultFace.textContent = option.effect === 0 ? "☺" : "♨";
       }
 
@@ -1211,6 +1344,10 @@
         window.clearTimeout(nextQuestionTimer);
         nextQuestionTimer = null;
       }
+      if (sceneTimer !== null) {
+        window.clearTimeout(sceneTimer);
+        sceneTimer = null;
+      }
       if (gameOver || gameComplete) {
         gameOverScreen.hidden = true;
         main.inert = false;
@@ -1230,21 +1367,20 @@
       }
       renderQuestion();
       renderClimate();
-      mistakeReaction.hidden = true;
-      popup.hidden = false;
-      classroom.classList.add("showing-question");
-      openQuestion.hidden = true;
-      openQuestion.setAttribute("aria-expanded", "true");
-      popup.querySelector(".popup-answer").focus();
+      playCurrentScene();
     }
 
     startButton.addEventListener("click", () => {
       startScreen.hidden = true;
       main.inert = false;
       main.removeAttribute("aria-hidden");
-      classroom.classList.add("showing-question");
-      popup.hidden = false;
-      popup.querySelector(".popup-answer").focus();
+      questionIndex = 0;
+      currentTemperature = 21;
+      gameOver = false;
+      gameComplete = false;
+      renderQuestion();
+      renderClimate();
+      playCurrentScene();
     });
 
     openQuestion.addEventListener("click", openNextQuestion);
