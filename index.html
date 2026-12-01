@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a2b">
+  <title>GTL — Ganz Tolles Lernklima</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f7f1dc;
+      --muted: #a7b3bd;
+      --night: #111a2b;
+      --panel: #202b3d;
+      --line: #39475a;
+      --mint: #79e0b0;
+      --yellow: #f5d875;
+      --red: #ff806b;
+      --pixel-border: 4px solid #111a2b;
+      font-family: "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 20%, #263449 0, transparent 56%),
+        var(--night);
+      image-rendering: pixelated;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 34px;
+    }
+
+    .topbar, .brand, .status, .room-heading, .meter-heading, .question-heading {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar { justify-content: space-between; margin-bottom: 36px; }
+    .brand { gap: 12px; }
+    .brand-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 3px solid #101828;
+      background: var(--yellow);
+      color: #242338;
+      box-shadow: 4px 4px 0 #070c15;
+      font-size: 12px;
+      letter-spacing: -1px;
+      font-weight: 900;
+    }
+    .brand-name { font-size: 13px; font-weight: 900; letter-spacing: 1.4px; }
+    .brand-sub { margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: 1px; }
+    .status { gap: 8px; color: #c9d1d5; font-size: 11px; }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--mint);
+      box-shadow: 0 0 10px #79e0b077;
+    }
+
+    .intro { margin-bottom: 22px; }
+    .eyebrow { color: var(--mint); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+    h1 {
+      margin: 9px 0 8px;
+      font-size: clamp(26px, 5vw, 40px);
+      letter-spacing: -2px;
+      line-height: 1.05;
+    }
+    .intro p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(290px, .85fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .room-card, .side-card {
+      border: 2px solid #39475a;
+      background: var(--panel);
+      box-shadow: 6px 6px 0 #0b101b;
+    }
+    .room-heading {
+      min-height: 48px;
+      justify-content: space-between;
+      padding: 0 15px;
+      border-bottom: 2px solid #39475a;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+    .room-heading strong { color: var(--yellow); font-size: 10px; }
+
+    .classroom {
+      position: relative;
+      height: 335px;
+      overflow: hidden;
+      background: #d3a56e;
+      border-bottom: 5px solid #593f3d;
+    }
+    .wall {
+      position: absolute;
+      inset: 0 0 70px;
+      background-color: #e7c68e;
+      background-image:
+        linear-gradient(90deg, transparent 49%, #d7b57f 50%, transparent 51%),
+        linear-gradient(0deg, transparent 49%, #d7b57f 50%, transparent 51%);
+      background-size: 36px 36px;
+    }
+    .window {
+      position: absolute;
+      top: 26px;
+      left: 7%;
+      width: 100px;
+      height: 88px;
+      border: 8px solid #76534b;
+      background:
+        linear-gradient(90deg, transparent 46%, #76534b 47%, #76534b 53%, transparent 54%),
+        linear-gradient(0deg, transparent 46%, #76534b 47%, #76534b 53%, transparent 54%),
+        linear-gradient(145deg, #9ee0d1 0 45%, #c6f0dc 46% 62%, #87bf97 63%);
+      box-shadow: 3px 3px 0 #533d39;
+    }
+    .sun {
+      position: absolute;
+      top: 36px;
+      left: calc(7% + 28px);
+      width: 17px;
+      height: 17px;
+      background: #ffe486;
+      box-shadow: 0 0 0 5px #ffe48633;
+    }
+    .board {
+      position: absolute;
+      top: 22px;
+      left: 31%;
+      width: 51%;
+      height: 125px;
+      padding: 14px 17px;
+      border: 8px solid #81583f;
+      background: #325f55;
+      box-shadow: 4px 5px 0 #593f3d;
+    }
+    .board-label { color: #c1e1be; font-size: 9px; letter-spacing: 1.4px; }
+    .board-symbol {
+      display: grid;
+      height: 65px;
+      place-items: center;
+      color: #fff2c5;
+      font-size: 36px;
+      text-shadow: 3px 3px 0 #22483f;
+    }
+    .board-placeholder {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      color: #b7d5c2;
+      font-size: 8px;
+    }
+    .poster {
+      position: absolute;
+      top: 35px;
+      right: 5%;
+      display: grid;
+      width: 51px;
+      height: 72px;
+      place-items: center;
+      border: 5px solid #fff0c8;
+      background: #ed8c68;
+      color: white;
+      font-size: 23px;
+      box-shadow: 3px 3px 0 #a85d4d;
+    }
+    .floor {
+      position: absolute;
+      inset: auto 0 0;
+      height: 78px;
+      background:
+        linear-gradient(90deg, transparent 49%, #b98a5b 50%, transparent 51%),
+        linear-gradient(0deg, transparent 94%, #b98a5b 95%, transparent 96%),
+        #c89966;
+      background-size: 84px 27px;
+    }
+    .desk {
+      position: absolute;
+      z-index: 2;
+      bottom: 26px;
+      width: 112px;
+      height: 34px;
+      border: 4px solid #684b40;
+      background: #a96f4d;
+      box-shadow: 0 9px 0 -4px #684b40, 0 13px 0 -4px #684b40;
+    }
+    .desk::before {
+      position: absolute;
+      top: -17px;
+      left: 12px;
+      width: 41px;
+      height: 12px;
+      background: #557d70;
+      content: "";
+    }
+    .desk.one { left: 13%; }
+    .desk.two { left: 44%; bottom: 40px; }
+    .desk.three { right: 9%; }
+    .plant {
+      position: absolute;
+      z-index: 2;
+      right: 7%;
+      bottom: 66px;
+      color: #387254;
+      font-size: 31px;
+      text-shadow: 3px 0 #4d8b63;
+    }
+    .teacher {
+      position: absolute;
+      z-index: 3;
+      bottom: 74px;
+      left: 36%;
+      width: 21px;
+      height: 31px;
+      background: #e9bd7a;
+      box-shadow: 0 -12px 0 -2px #503e48, -5px 9px 0 -2px #668f83, 5px 9px 0 -2px #668f83;
+    }
+
+    .room-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 15px;
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.5;
+    }
+    .room-caption b { color: var(--mint); font-weight: 400; }
+    .side-column { display: flex; flex-direction: column; gap: 16px; }
+    .side-card { padding: 17px; }
+    .meter-heading, .question-heading { justify-content: space-between; gap: 10px; }
+    .card-label { color: var(--muted); font-size: 9px; letter-spacing: 1.2px; }
+    .meter-reading { color: var(--yellow); font-size: 12px; font-weight: 700; }
+    .meter-reading span { font-size: 26px; letter-spacing: -2px; }
+    .meter {
+      position: relative;
+      height: 13px;
+      margin: 18px 0 9px;
+      border: 3px solid #111a2b;
+      background: #39465a;
+      box-shadow: 0 0 0 1px #526176;
+    }
+    .meter-fill {
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, #7a9be0, #79e0b0 48%, #f5d875 75%, #ff806b);
+    }
+    .meter-marker {
+      position: absolute;
+      top: -6px;
+      left: 49%;
+      width: 4px;
+      height: 17px;
+      background: white;
+      box-shadow: 0 0 0 2px #111a2b;
+    }
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 8px;
+    }
+    .climate-note {
+      margin: 15px 0 0;
+      padding: 10px;
+      border-left: 3px solid var(--mint);
+      background: #182536;
+      color: #c9d8d1;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .question-card { flex: 1; }
+    .question-heading { margin-bottom: 15px; }
+    .question-number { color: var(--yellow); font-size: 9px; }
+    .question-symbol {
+      display: grid;
+      width: 43px;
+      height: 43px;
+      margin-bottom: 12px;
+      place-items: center;
+      border: 2px solid #647083;
+      background: #182536;
+      color: var(--yellow);
+      font-size: 21px;
+      box-shadow: 3px 3px 0 #111a2b;
+    }
+    .question-copy {
+      margin: 0 0 17px;
+      color: #dce1dc;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .answers { display: grid; gap: 8px; }
+    .answer {
+      width: 100%;
+      min-height: 39px;
+      padding: 9px 10px;
+      border: 2px solid #48566a;
+      background: #263449;
+      color: #b7c2ce;
+      text-align: left;
+      font-size: 10px;
+      cursor: not-allowed;
+    }
+    .answer span { display: inline-block; width: 20px; color: var(--yellow); }
+    .question-foot {
+      margin: 12px 0 0;
+      color: #8e9ba8;
+      font-size: 8px;
+      line-height: 1.5;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 27px;
+      color: #8290a0;
+      font-size: 9px;
+    }
+    .footer span:last-child { color: #aab5bf; }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 560px); padding-top: 20px; }
+      .topbar { margin-bottom: 28px; }
+      .game-layout { grid-template-columns: 1fr; }
+      .classroom { height: 300px; }
+      .side-column { display: grid; grid-template-columns: 1fr 1.35fr; align-items: stretch; }
+      .footer { flex-direction: column; }
+    }
+
+    @media (max-width: 480px) {
+      .status { font-size: 9px; }
+      .side-column { grid-template-columns: 1fr; }
+      .classroom { height: 270px; }
+      .board { left: 29%; width: 55%; height: 112px; padding: 10px; }
+      .window { left: 5%; width: 76px; height: 73px; }
+      .sun { left: calc(5% + 20px); }
+      .poster { right: 3%; transform: scale(.85); }
+      .desk { width: 83px; }
+      .desk.one { left: 5%; }
+      .desk.two { left: 37%; }
+      .desk.three { right: 4%; }
+      .teacher { left: 31%; }
+    }
+
+    .page {
+      width: min(1500px, calc(100% - 64px));
+      padding: 28px 0 24px;
+    }
+    .topbar { margin-bottom: 24px; }
+    .brand { gap: 16px; }
+    .brand-icon { width: 58px; height: 58px; font-size: 17px; }
+    .brand-name { font-size: 18px; letter-spacing: 1px; }
+    .brand-sub, .status, .eyebrow, .room-caption, .question-foot, .footer { display: none; }
+    .intro { margin-bottom: 24px; }
+    h1 { margin: 0 0 10px; font-size: clamp(36px, 4vw, 56px); letter-spacing: -1px; }
+    .intro p { font-size: 19px; line-height: 1.45; }
+    .game-layout {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+      gap: 24px;
+    }
+    .room-card, .side-card { border-width: 3px; box-shadow: 7px 7px 0 #0b101b; }
+    .room-heading { min-height: 60px; padding: 0 22px; font-size: 15px; }
+    .room-heading strong { font-size: 15px; }
+    .classroom { height: clamp(370px, 52vh, 600px); border-bottom-width: 7px; }
+    .wall { inset: 0 0 90px; }
+    .window { top: 38px; width: 140px; height: 120px; border-width: 10px; }
+    .sun { top: 51px; left: calc(7% + 42px); width: 23px; height: 23px; }
+    .board { top: 34px; height: 190px; padding: 20px 24px; border-width: 10px; }
+    .board-label { font-size: 13px; }
+    .board-symbol { height: 112px; font-size: 64px; }
+    .board-placeholder { right: 16px; bottom: 11px; font-size: 11px; }
+    .poster { top: 47px; width: 68px; height: 94px; font-size: 31px; }
+    .floor { height: 100px; }
+    .desk { bottom: 34px; width: 150px; height: 47px; border-width: 5px; }
+    .desk::before { top: -22px; width: 56px; height: 16px; }
+    .desk.two { bottom: 51px; }
+    .plant { bottom: 82px; font-size: 42px; }
+    .teacher { bottom: 91px; width: 28px; height: 41px; }
+    .side-column { gap: 20px; }
+    .side-card { padding: 24px; }
+    .card-label { font-size: 13px; letter-spacing: 1.3px; }
+    .meter-reading { font-size: 18px; }
+    .meter-reading span { font-size: 38px; }
+    .meter { height: 18px; margin: 20px 0 12px; }
+    .meter-marker { height: 22px; }
+    .meter-labels { font-size: 11px; }
+    .climate-note { margin-top: 18px; padding: 14px; font-size: 14px; }
+    .question-heading { margin-bottom: 20px; }
+    .question-number { font-size: 13px; }
+    .question-symbol { width: 68px; height: 68px; margin-bottom: 18px; font-size: 36px; }
+    .question-copy { margin-bottom: 22px; font-size: 21px; line-height: 1.5; }
+    .answers { gap: 12px; }
+    .answer { min-height: 64px; padding: 14px 16px; font-size: 17px; }
+    .answer span { width: 34px; }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 32px, 600px); padding: 20px 0 28px; }
+      .brand-icon { width: 48px; height: 48px; }
+      .brand-name { font-size: 14px; }
+      h1 { font-size: clamp(32px, 8vw, 46px); }
+      .intro p { font-size: 16px; }
+      .game-layout { grid-template-columns: 1fr; gap: 18px; }
+      .classroom { height: clamp(300px, 48vh, 430px); }
+      .side-column { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; }
+      .side-card { padding: 18px; }
+      .question-copy { font-size: 17px; }
+      .answer { min-height: 54px; font-size: 14px; }
+      .meter-labels { font-size: 9px; }
+      .room-heading { min-height: 52px; padding: 0 14px; font-size: 12px; }
+      .room-heading strong { font-size: 12px; }
+      .board { height: 150px; padding: 13px; }
+      .board-symbol { height: 83px; font-size: 48px; }
+      .board-placeholder { font-size: 9px; }
+    }
+
+    @media (max-width: 540px) {
+      .side-column { grid-template-columns: 1fr; }
+      .classroom { height: 300px; }
+      .window { top: 28px; width: 76px; height: 73px; }
+      .sun { top: 36px; left: calc(5% + 20px); width: 17px; height: 17px; }
+      .board { top: 22px; left: 29%; width: 55%; height: 112px; padding: 10px; }
+      .board-label { font-size: 9px; }
+      .board-symbol { height: 65px; font-size: 36px; }
+      .board-placeholder { right: 10px; bottom: 7px; font-size: 7px; }
+      .poster { top: 28px; right: 3%; width: 48px; height: 64px; font-size: 22px; }
+      .desk { width: 83px; height: 34px; border-width: 4px; }
+      .desk.one { left: 5%; }
+      .desk.two { left: 37%; bottom: 40px; }
+      .desk.three { right: 4%; }
+      .desk::before { top: -17px; width: 41px; height: 12px; }
+      .teacher { bottom: 74px; left: 31%; width: 21px; height: 31px; }
+      .plant { bottom: 66px; font-size: 31px; }
+      .room-heading { font-size: 10px; }
+      .room-heading strong { font-size: 10px; }
+      .card-label { font-size: 11px; }
+      .meter-labels { font-size: 8px; }
+      .question-copy { font-size: 16px; }
+      .answer { min-height: 52px; font-size: 13px; }
+    }
+
+    @media (min-width: 761px) and (max-height: 800px) {
+      .page { padding: 14px 0 6px; }
+      .topbar { margin-bottom: 14px; }
+      .brand-icon { width: 46px; height: 46px; }
+      .intro { margin-bottom: 14px; }
+      h1 { font-size: clamp(34px, 3.5vw, 46px); }
+      .intro p { font-size: 16px; }
+      .game-layout { gap: 18px; }
+      .room-heading { min-height: 48px; }
+      .classroom { height: clamp(400px, 60vh, 500px); }
+      .side-column { gap: 14px; }
+      .side-card { padding: 17px; }
+      .meter-reading span { font-size: 32px; }
+      .meter { margin: 14px 0 9px; }
+      .climate-note { margin-top: 12px; padding: 10px; font-size: 12px; }
+      .question-heading { margin-bottom: 12px; }
+      .question-symbol { width: 54px; height: 54px; margin-bottom: 12px; font-size: 29px; }
+      .question-copy { margin-bottom: 14px; font-size: 18px; line-height: 1.4; }
+      .answers { gap: 9px; }
+      .answer { min-height: 52px; padding: 11px 14px; font-size: 15px; }
+    }
+
+    .game-layout { display: block; }
+    .room-card { width: 100%; }
+    .classroom { isolation: isolate; }
+    .classroom.showing-question::before {
+      position: absolute;
+      z-index: 8;
+      inset: 0;
+      background: #101828a8;
+      content: "";
+    }
+    .student {
+      position: absolute;
+      z-index: 4;
+      bottom: 94px;
+      width: 27px;
+      height: 36px;
+      background: var(--shirt, #668f83);
+      box-shadow: -4px 12px 0 -2px #4c4651, 4px 12px 0 -2px #4c4651;
+      transition: transform 180ms ease-out;
+    }
+    .student::before {
+      position: absolute;
+      top: -19px;
+      left: 4px;
+      width: 19px;
+      height: 17px;
+      background: #e9bd7a;
+      box-shadow: 0 -6px 0 -2px var(--hair, #503e48), 5px 5px 0 -6px #282d3c, 13px 5px 0 -6px #282d3c;
+      content: "";
+    }
+    .student-one { left: 19%; --shirt: #668fbd; --hair: #533c40; }
+    .student-two { left: 34%; --shirt: #d7785d; --hair: #382f3c; }
+    .student-three { right: 27%; --shirt: #d8b653; --hair: #704633; }
+    .student-four { right: 13%; --shirt: #9274b7; --hair: #403c4d; }
+    .student.react-warm { transform: translateY(-7px); }
+    .student.react-cool { transform: translateY(3px); }
+    .climate-hud {
+      position: absolute;
+      z-index: 7;
+      top: 16px;
+      right: 16px;
+      display: grid;
+      min-width: 160px;
+      gap: 4px;
+      padding: 11px 14px;
+      border: 3px solid #111a2b;
+      background: #202b3df2;
+      box-shadow: 4px 4px 0 #111a2b;
+    }
+    .climate-hud-label { color: #c5d0d5; font-size: 10px; letter-spacing: 1.5px; }
+    .climate-hud-reading { color: var(--yellow); font-size: 13px; font-weight: 700; }
+    .climate-hud-reading span { font-size: 31px; letter-spacing: -2px; }
+    .climate-hud-state { color: var(--mint); font-size: 10px; letter-spacing: 1px; }
+    .climate-hud::after {
+      height: 7px;
+      margin-top: 3px;
+      background: linear-gradient(90deg, #7a9be0, #79e0b0 48%, #f5d875 75%, #ff806b);
+      content: "";
+    }
+    .scene-result {
+      position: absolute;
+      z-index: 7;
+      bottom: 16px;
+      left: 16px;
+      display: flex;
+      width: min(510px, calc(100% - 32px));
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 3px solid #111a2b;
+      background: #202b3df2;
+      box-shadow: 4px 4px 0 #111a2b;
+    }
+    .result-face {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      place-items: center;
+      border: 2px solid #647083;
+      background: #182536;
+      color: var(--yellow);
+      font-size: 28px;
+    }
+    .result-content { display: grid; gap: 5px; }
+    .result-label { color: var(--mint); font-size: 11px; letter-spacing: 1.2px; }
+    .result-copy { color: var(--ink); font-size: 14px; line-height: 1.4; }
+    .next-question {
+      margin-left: auto;
+      padding: 10px 12px;
+      border: 2px solid var(--yellow);
+      background: #263449;
+      color: var(--yellow);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .question-popup {
+      position: absolute;
+      z-index: 10;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      width: min(820px, calc(100% - 48px));
+      gap: 12px;
+      padding: clamp(20px, 3vw, 36px);
+      transform: translate(-50%, -50%);
+      border: 4px solid #fff0c8;
+      background: #202b3df7;
+      box-shadow: 8px 8px 0 #111a2b;
+      max-height: calc(100% - 24px);
+      overflow-y: auto;
+      text-align: center;
+      animation: popup-in 180ms ease-out;
+    }
+    @keyframes popup-in {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(.9); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    .popup-topline { display: flex; justify-content: space-between; color: var(--mint); font-size: 12px; letter-spacing: 1.5px; }
+    .question-number { color: var(--yellow); }
+    .popup-symbol {
+      display: grid;
+      width: 78px;
+      height: 78px;
+      margin: 0 auto;
+      place-items: center;
+      border: 2px solid #647083;
+      background: #182536;
+      color: var(--yellow);
+      font-size: 46px;
+      box-shadow: 3px 3px 0 #111a2b;
+    }
+    .question-popup h2 { margin: 0; color: var(--ink); font-size: clamp(23px, 3vw, 36px); line-height: 1.2; }
+    .popup-hint { margin: 0; color: #c2cbd1; font-size: 15px; }
+    .popup-answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 5px; }
+    .popup-answer {
+      display: flex;
+      min-height: 78px;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 3px solid #647083;
+      background: #263449;
+      color: var(--ink);
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: background 120ms ease, transform 120ms ease;
+    }
+    .popup-answer:hover, .popup-answer:focus-visible { transform: translateY(-2px); background: #34445a; outline: 2px solid var(--yellow); }
+    .answer-key {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      place-items: center;
+      background: var(--yellow);
+      color: #242338;
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .popup-answer small { display: block; margin-top: 4px; color: #aab5bf; font-size: 10px; }
+    .question-popup[hidden], .next-question[hidden] { display: none; }
+    .board-symbol { font-size: 88px; }
+    .popup-symbol { width: 108px; height: 108px; font-size: 76px; }
+
+    @media (min-width: 761px) and (max-height: 800px) {
+      .question-popup { gap: 8px; padding: 16px 24px; }
+      .popup-symbol { width: 90px; height: 90px; font-size: 64px; }
+      .board-symbol { font-size: 76px; }
+      .question-popup h2 { font-size: 28px; }
+      .popup-hint { font-size: 13px; }
+      .popup-answer { min-height: 64px; padding: 9px; font-size: 13px; }
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 640px); }
+      .classroom { height: clamp(420px, 68vh, 650px); }
+      .scene-result { flex-wrap: wrap; }
+      .result-copy { font-size: 12px; }
+      .question-popup { width: calc(100% - 28px); padding: 20px; }
+      .popup-symbol { width: 88px; height: 88px; font-size: 62px; }
+      .board-symbol { font-size: 68px; }
+      .question-popup h2 { font-size: 25px; }
+      .popup-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .popup-answer { min-height: 60px; padding: 10px; font-size: 12px; }
+      .climate-hud { top: 10px; right: 10px; min-width: 130px; padding: 8px 10px; }
+      .climate-hud-reading span { font-size: 25px; }
+      .student-one { left: 15%; }
+      .student-two { left: 34%; }
+      .student-three { right: 27%; }
+      .student-four { right: 11%; }
+    }
+
+    @media (max-width: 540px) {
+      .classroom { height: 440px; }
+      .board { left: 29%; width: 55%; }
+      .popup-symbol { width: 76px; height: 76px; font-size: 53px; }
+      .board-symbol { font-size: 54px; }
+      .popup-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .question-popup { gap: 8px; padding: 15px; }
+      .question-popup h2 { font-size: 21px; }
+      .popup-hint { font-size: 12px; }
+      .popup-answer { min-height: 55px; gap: 6px; padding: 7px; font-size: 11px; }
+      .answer-key { width: 26px; height: 26px; flex-basis: 26px; font-size: 13px; }
+      .student { transform: scale(.8); transform-origin: bottom center; }
+      .student.react-warm { transform: scale(.8) translateY(-7px); }
+      .student.react-cool { transform: scale(.8) translateY(3px); }
+      .result-face { width: 40px; height: 40px; flex-basis: 40px; }
+      .next-question { padding: 8px 10px; font-size: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+
+    .start-screen {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        linear-gradient(#111a2be8, #111a2bf2),
+        repeating-linear-gradient(0deg, #263449 0 2px, transparent 2px 6px);
+    }
+    .start-screen[hidden] { display: none; }
+    .start-card {
+      width: min(760px, 100%);
+      padding: clamp(32px, 7vw, 72px) 28px;
+      border: 4px solid var(--yellow);
+      background: #202b3d;
+      box-shadow: 12px 12px 0 #070c15;
+      text-align: center;
+    }
+    .start-eyebrow { color: var(--mint); font-size: 13px; letter-spacing: 3px; }
+    .start-logo {
+      margin: 20px 0 10px;
+      color: var(--yellow);
+      font-size: clamp(72px, 14vw, 126px);
+      font-weight: 900;
+      letter-spacing: -8px;
+      line-height: .95;
+      text-shadow: 7px 7px 0 #111a2b;
+    }
+    .start-name { color: var(--ink); font-size: clamp(18px, 3vw, 27px); font-weight: 900; letter-spacing: 2px; }
+    .start-copy { margin: 18px 0 30px; color: #c2cbd1; font-size: 16px; }
+    .start-button {
+      min-width: 240px;
+      min-height: 64px;
+      padding: 14px 24px;
+      border: 3px solid #111a2b;
+      background: var(--mint);
+      box-shadow: 5px 5px 0 #070c15;
+      color: #14251e;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    .start-button:hover, .start-button:focus-visible { background: #a0f0c8; outline: 3px solid var(--yellow); outline-offset: 3px; }
+    .game-over-screen {
+      position: fixed;
+      z-index: 200;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        repeating-linear-gradient(0deg, #ff806b0a 0 3px, transparent 3px 8px),
+        radial-gradient(ellipse at center, #442434 0, #171526 72%);
+    }
+    .game-over-screen[hidden] { display: none; }
+    .game-over-card {
+      display: grid;
+      width: min(1100px, 100%);
+      min-height: min(78vh, 760px);
+      align-content: center;
+      justify-items: center;
+      gap: clamp(18px, 3vh, 34px);
+      padding: clamp(32px, 7vw, 88px) 28px;
+      border: 5px solid var(--red);
+      background: #202033eF;
+      box-shadow: 14px 14px 0 #090a13;
+      text-align: center;
+    }
+    .game-over-eyebrow { color: #ffc2a8; font-size: clamp(14px, 2vw, 22px); letter-spacing: 4px; }
+    .game-over-title {
+      margin: 0;
+      color: var(--red);
+      font-size: clamp(64px, 13vw, 160px);
+      font-weight: 900;
+      letter-spacing: -8px;
+      line-height: .95;
+      text-shadow: 8px 8px 0 #11111f;
+    }
+    .game-over-message { max-width: 720px; margin: 0; color: var(--ink); font-size: clamp(18px, 3vw, 30px); line-height: 1.4; }
+    .game-over-temperature { color: var(--yellow); font-size: clamp(28px, 5vw, 48px); font-weight: 900; }
+    .game-over-temperature span { color: var(--muted); font-size: .5em; }
+    .restart-button {
+      min-width: 260px;
+      min-height: 68px;
+      padding: 14px 24px;
+      border: 3px solid #111a2b;
+      background: var(--yellow);
+      box-shadow: 5px 5px 0 #070c15;
+      color: #242338;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    .restart-button:hover, .restart-button:focus-visible { background: #ffeda3; outline: 3px solid white; outline-offset: 3px; }
+
+    @media (max-width: 540px) {
+      .start-card { padding: 38px 20px; }
+      .start-eyebrow { font-size: 10px; }
+      .start-logo { letter-spacing: -5px; }
+      .start-name { font-size: 17px; }
+      .start-copy { font-size: 13px; }
+    }
+
+    .question-popup {
+      width: min(1100px, calc(100% - 32px));
+      grid-template-columns: 144px minmax(0, 1fr);
+      grid-template-areas:
+        "top top"
+        "icon title"
+        "icon hint"
+        "answers answers";
+      align-items: center;
+      gap: 16px 22px;
+      padding: clamp(24px, 3.5vw, 48px);
+    }
+    .popup-topline { grid-area: top; font-size: 15px; }
+    .popup-symbol {
+      grid-area: icon;
+      width: 144px;
+      height: 144px;
+      margin: 0 auto;
+      font-size: 100px;
+    }
+    .question-popup h2 {
+      grid-area: title;
+      align-self: end;
+      font-size: clamp(36px, 3.8vw, 48px);
+      line-height: 1.15;
+      text-align: left;
+    }
+    .popup-hint {
+      grid-area: hint;
+      align-self: start;
+      font-size: 18px;
+      text-align: left;
+    }
+    .popup-answers { grid-area: answers; gap: 14px; margin-top: 0; }
+    .popup-answer { min-height: 86px; padding: 14px; font-size: 17px; line-height: 1.45; }
+    .answer-key { width: 38px; height: 38px; flex-basis: 38px; font-size: 18px; }
+    .board-symbol { font-size: 96px; }
+
+    @media (min-width: 761px) and (max-height: 800px) {
+      .question-popup { grid-template-columns: 120px minmax(0, 1fr); gap: 12px 20px; padding: 22px 30px; }
+      .popup-topline { font-size: 14px; }
+      .popup-symbol { width: 120px; height: 120px; font-size: 84px; }
+      .question-popup h2 { font-size: 36px; }
+      .popup-hint { font-size: 16px; }
+      .popup-answers { gap: 12px; }
+      .popup-answer { min-height: 76px; padding: 12px; font-size: 16px; }
+      .board-symbol { font-size: 88px; }
+    }
+
+    @media (max-width: 760px) {
+      .question-popup { grid-template-columns: 104px minmax(0, 1fr); gap: 10px 14px; padding: 20px; }
+      .popup-symbol { width: 104px; height: 104px; font-size: 72px; }
+      .question-popup h2 { font-size: 30px; }
+      .popup-hint { font-size: 14px; }
+      .popup-answers { gap: 9px; }
+      .popup-answer { min-height: 68px; padding: 9px; font-size: 14px; }
+      .answer-key { width: 32px; height: 32px; flex-basis: 32px; font-size: 16px; }
+      .board-symbol { font-size: 70px; }
+    }
+
+    @media (max-width: 540px) {
+      .question-popup {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "top" "icon" "title" "hint" "answers";
+        gap: 9px;
+        padding: 16px;
+      }
+      .popup-topline { font-size: 11px; }
+      .popup-symbol { width: 88px; height: 88px; font-size: 62px; }
+      .question-popup h2 { align-self: auto; font-size: 24px; text-align: center; }
+      .popup-hint { font-size: 12px; text-align: center; }
+      .popup-answer { min-height: 58px; gap: 6px; padding: 8px; font-size: 12px; }
+      .answer-key { width: 27px; height: 27px; flex-basis: 27px; font-size: 14px; }
+      .board-symbol { font-size: 54px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="start-screen" id="start-screen" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <div class="start-card">
+      <div class="start-eyebrow">DAS KLASSENZIMMER-SPIEL</div>
+      <h1 class="start-logo" id="start-title">GTL 6</h1>
+      <div class="start-name">GANZ TOLLES LERNKLIMA</div>
+      <p class="start-copy">Finde gemeinsam mit deiner Klasse die Wohlfühlzone.</p>
+      <button class="start-button" id="start-button" type="button">SPIEL STARTEN</button>
+    </div>
+  </section>
+  <section class="game-over-screen" id="game-over-screen" role="dialog" aria-modal="true" aria-labelledby="game-over-title" hidden>
+    <div class="game-over-card">
+      <div class="game-over-eyebrow" id="game-over-eyebrow">DAS LERNKLIMA IST</div>
+      <h1 class="game-over-title" id="game-over-title">GAME OVER</h1>
+      <p class="game-over-message" id="game-over-message"></p>
+      <div class="game-over-temperature"><strong id="game-over-temperature">21</strong><span> °C IM KLASSENZIMMER</span></div>
+      <button class="restart-button" id="restart-game" type="button">NOCHMAL SPIELEN</button>
+    </div>
+  </section>
+
+  <main class="page" inert aria-hidden="true">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">GTL</div>
+        <div>
+          <div class="brand-name">GANZ TOLLES LERNKLIMA</div>
+          <div class="brand-sub">DAS KLASSENZIMMER-SPIEL</div>
+        </div>
+      </div>
+      <div class="status"><span class="status-dot" aria-hidden="true"></span> PROTOTYP · FRAGEN FOLGEN</div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">Eine Klasse. Viele Entscheidungen.</div>
+      <h1 id="page-title">Ganz Tolles Lernklima 6</h1>
+      <p>Deine Antworten verändern das Klima im Klassenzimmer.<br>Findet gemeinsam die goldene Mitte.</p>
+    </section>
+
+    <section class="game-layout" aria-label="Spielvorschau">
+      <div class="room-card">
+        <div class="room-heading">
+          <span>KLASSENZIMMER 8B</span>
+          <strong>TAG 01 — MORGENS</strong>
+        </div>
+        <div class="classroom" role="group" aria-label="Pixel-Art-Klassenzimmer">
+          <div class="wall"></div>
+          <div class="window"></div>
+          <div class="sun"></div>
+          <div class="board">
+            <div class="board-label">TAGESFRAGE</div>
+            <div class="board-symbol" id="board-symbol" aria-hidden="true">📣</div>
+            <div class="board-placeholder">SYMBOL ZUR FRAGE</div>
+          </div>
+          <div class="poster" aria-hidden="true">☼</div>
+          <div class="floor"></div>
+          <div class="desk one"></div>
+          <div class="desk two"></div>
+          <div class="desk three"></div>
+          <div class="teacher" aria-hidden="true"></div>
+          <div class="student student-one" aria-hidden="true"></div>
+          <div class="student student-two" aria-hidden="true"></div>
+          <div class="student student-three" aria-hidden="true"></div>
+          <div class="student student-four" aria-hidden="true"></div>
+          <div class="plant" aria-hidden="true">♣</div>
+          <div class="climate-hud" aria-live="polite">
+            <span class="climate-hud-label">LERNKLIMA</span>
+            <span class="climate-hud-reading"><span id="temperature">21</span>°C</span>
+            <span class="climate-hud-state" id="climate-state">WOHLFÜHLZONE</span>
+          </div>
+          <div class="scene-result" id="scene-result" aria-live="polite">
+            <span class="result-face" id="result-face" aria-hidden="true">☺</span>
+            <div class="result-content">
+              <span class="result-label" id="result-label">KLIMACHECK</span>
+              <span class="result-copy" id="result-copy">Alles im grünen Bereich. Wie geht es der Klasse?</span>
+            </div>
+            <button class="next-question" id="open-question" type="button" aria-expanded="true" aria-controls="question-popup" hidden>WEITER</button>
+          </div>
+          <section class="question-popup" id="question-popup" role="dialog" aria-modal="true" aria-labelledby="question-title" hidden>
+            <div class="popup-topline">
+              <span>KLASSENFRAGE</span>
+              <span class="question-number" id="question-number">01 / 07</span>
+            </div>
+            <div class="popup-symbol" id="question-symbol" aria-hidden="true">📣</div>
+            <h2 id="question-title"></h2>
+            <p class="popup-hint">Das Symbol dazu steht auf der Wandtafel.</p>
+            <div class="popup-answers" id="answer-list" aria-label="Antwortmöglichkeiten"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>ENTWURF · FRAGEN UND SPIELREGELN WERDEN NOCH ERGÄNZT</span>
+      <span>Finde die Balance. Achte aufeinander.</span>
+    </footer>
+  </main>
+  <script>
+    const questions = [
+      {
+        prompt: "Die Klasse ist unruhig. Was machst du?",
+        icon: "📣",
+        options: [
+          { text: "Du schreist.", effect: 2 },
+          { text: "Du weinst.", effect: -1 },
+          { text: "Du wirst selber ruhig.", effect: 0 }
+        ]
+      },
+      {
+        prompt: "Verschiedene Lernstile: Kevin meldet sich sehr oft, Kevina gar nicht. Wie reagierst du?",
+        icon: "💞",
+        options: [
+          { text: "Du sagst Kevin, dass er dein Lieblingsschüler und ein Vorbild für die anderen ist.", effect: 2 },
+          { text: "Du lässt Kevin sprechen und achtest darauf, ob Kevina auch zu Wort kommt.", effect: 0 },
+          { text: "Du fragst Kevina, warum sie nicht sprechen möchte.", effect: 1 }
+        ]
+      },
+      {
+        prompt: "Essen und Trinken sind im Klassenzimmer verboten. Du hast trotzdem Hunger. Was machst du?",
+        icon: "🍔",
+        options: [
+          { text: "Du haust rein: Die Lernenden dürfen nicht essen, du schon.", effect: 2 },
+          { text: "Du verlässt den Unterricht, um draussen zu essen.", effect: -2 },
+          { text: "Du sagst dir: «Reiss dich mal zusammen, ey!»", effect: 2 }
+        ]
+      },
+      {
+        prompt: "Kevina hat die Prüfung verhauen und weint. Was machst du?",
+        icon: "💧",
+        options: [
+          { text: "Du fragst Kevina, ob sie mit jemandem den Raum verlassen möchte, um sich zu beruhigen.", effect: 0 },
+          { text: "Du sagst Kevina, sie soll ruhig sein und nicht stören.", effect: 2 }
+        ]
+      },
+      {
+        prompt: "Peter sagt etwas Falsches. Wie reagierst du?",
+        icon: "💬",
+        options: [
+          { text: "Du lachst laut: «Was für ein Depp!»", effect: 2 },
+          { text: "Du lässt Peter ausreden und gehst in der nächsten Frage korrigierend auf seine Rückmeldung ein.", effect: 0 },
+          { text: "Du ignorierst seine Antwort.", effect: -2 }
+        ]
+      },
+      {
+        prompt: "Du schreibst eine Prüfung für deine Klasse. Welches Niveau setzt du an?",
+        icon: "📄",
+        options: [
+          { text: "Einfach. Die Lernenden sollen gute Noten haben.", effect: -1 },
+          { text: "Mega schwer. Denen wirst du es zeigen.", effect: 2 },
+          { text: "Eine schwierige Einstiegsfrage und danach Aufgaben auf unterschiedlichen Niveaus.", effect: 0 }
+        ]
+      },
+      {
+        prompt: "Du sollst etwas organisieren und hast es vergessen. Was machst du?",
+        icon: "🧠",
+        options: [
+          { text: "Du gibst Kevina die Schuld. Sie wird sich schon nicht wehren.", effect: 2 },
+          { text: "Du entschuldigst dich und bringst eine neue Lösung.", effect: 0 },
+          { text: "Du tust so, als wäre nichts passiert. Die Lernenden haben das falsch im Kopf.", effect: -2 }
+        ]
+      }
+    ];
+
+    const startScreen = document.querySelector("#start-screen");
+    const startButton = document.querySelector("#start-button");
+    const gameOverScreen = document.querySelector("#game-over-screen");
+    const gameOverEyebrow = document.querySelector("#game-over-eyebrow");
+    const gameOverMessage = document.querySelector("#game-over-message");
+    const gameOverTemperature = document.querySelector("#game-over-temperature");
+    const restartButton = document.querySelector("#restart-game");
+    const main = document.querySelector("main");
+    const popup = document.querySelector("#question-popup");
+    const classroom = document.querySelector(".classroom");
+    const openQuestion = document.querySelector("#open-question");
+    const questionNumber = document.querySelector("#question-number");
+    const questionTitle = document.querySelector("#question-title");
+    const questionSymbol = document.querySelector("#question-symbol");
+    const boardSymbol = document.querySelector("#board-symbol");
+    const answerList = document.querySelector("#answer-list");
+    const temperature = document.querySelector("#temperature");
+    const climateState = document.querySelector("#climate-state");
+    const resultLabel = document.querySelector("#result-label");
+    const resultCopy = document.querySelector("#result-copy");
+    const resultFace = document.querySelector("#result-face");
+    const students = document.querySelectorAll(".student");
+    let questionIndex = 0;
+    let currentTemperature = 21;
+    let gameOver = false;
+    let gameComplete = false;
+    let nextQuestionTimer = null;
+
+    function renderClimate() {
+      temperature.textContent = String(currentTemperature);
+      climateState.textContent = currentTemperature <= 15
+        ? "ZU KALT"
+        : currentTemperature >= 27
+          ? "ZU HEISS"
+          : currentTemperature < 19
+            ? "KÜHL"
+            : currentTemperature > 23
+              ? "WARM"
+              : "WOHLFÜHLZONE";
+    }
+
+    function renderQuestion() {
+      const question = questions[questionIndex];
+      questionNumber.textContent = `${String(questionIndex + 1).padStart(2, "0")} / ${String(questions.length).padStart(2, "0")}`;
+      questionTitle.textContent = question.prompt;
+      questionSymbol.textContent = question.icon;
+      boardSymbol.textContent = question.icon;
+      answerList.replaceChildren();
+
+      question.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        const key = document.createElement("span");
+        button.className = "popup-answer";
+        button.type = "button";
+        key.className = "answer-key";
+        key.textContent = String.fromCharCode(65 + index);
+        button.append(key, document.createTextNode(option.text));
+        button.addEventListener("click", () => chooseAnswer(option));
+        answerList.append(button);
+      });
+    }
+
+    function chooseAnswer(option) {
+      currentTemperature += option.effect;
+      renderClimate();
+      gameOver = currentTemperature <= 15 || currentTemperature >= 27;
+      gameComplete = !gameOver && questionIndex === questions.length - 1;
+
+      if (gameOver) {
+        const tooHot = currentTemperature >= 27;
+        resultLabel.textContent = tooHot ? "ZU HEISS — GAME OVER" : "ZU KALT — GAME OVER";
+        resultCopy.textContent = tooHot
+          ? "Das Klassenklima ist zu aufgeheizt. Die Runde ist vorbei."
+          : "Das Klassenklima ist zu abgekühlt. Die Runde ist vorbei.";
+        resultFace.textContent = tooHot ? "♨" : "❄";
+        openQuestion.hidden = true;
+        gameOverEyebrow.textContent = tooHot ? "DAS KLASSENKLIMA IST ZU HEISS" : "DAS KLASSENKLIMA IST ZU KALT";
+        gameOverMessage.textContent = tooHot
+          ? "Die Stimmung hat sich zu stark aufgeheizt."
+          : "Das Klassenklima ist zu stark abgekühlt.";
+        gameOverTemperature.textContent = String(currentTemperature);
+      } else if (gameComplete) {
+        resultLabel.textContent = "ALLE FRAGEN GESCHAFFT";
+        resultCopy.textContent = "Ihr habt alle sieben Fragen beantwortet und das Lernklima in der Wohlfühlzone gehalten.";
+        resultFace.textContent = "★";
+        openQuestion.textContent = "NOCHMAL SPIELEN";
+      } else {
+        resultLabel.textContent = option.effect === 0
+          ? "GUTE BALANCE"
+          : option.effect > 0
+            ? "ES WIRD WÄRMER"
+            : "ES WIRD KÜHLER";
+        resultCopy.textContent = option.effect === 0
+          ? "Das Klima bleibt angenehm. Achtet weiter aufeinander."
+          : option.effect > 0
+            ? "Die Stimmung heizt sich auf."
+            : "Die Stimmung kühlt ab.";
+        openQuestion.textContent = `NÄCHSTE FRAGE ${questionIndex + 2} →`;
+        resultFace.textContent = option.effect === 0 ? "☺" : option.effect > 0 ? "♨" : "❄";
+      }
+
+      students.forEach((student) => {
+        student.classList.toggle("react-warm", option.effect > 0);
+        student.classList.toggle("react-cool", option.effect < 0);
+      });
+      popup.hidden = true;
+      classroom.classList.remove("showing-question");
+      openQuestion.hidden = false;
+      openQuestion.setAttribute("aria-expanded", "false");
+      openQuestion.focus();
+      if (gameOver) {
+        openQuestion.hidden = true;
+        gameOverScreen.hidden = false;
+        main.inert = true;
+        main.setAttribute("aria-hidden", "true");
+        restartButton.focus();
+      } else if (!gameComplete) {
+        nextQuestionTimer = window.setTimeout(openNextQuestion, 2000);
+      }
+    }
+
+    renderQuestion();
+    renderClimate();
+    startButton.focus();
+
+    function openNextQuestion() {
+      if (nextQuestionTimer !== null) {
+        window.clearTimeout(nextQuestionTimer);
+        nextQuestionTimer = null;
+      }
+      if (gameOver || gameComplete) {
+        gameOverScreen.hidden = true;
+        main.inert = false;
+        main.removeAttribute("aria-hidden");
+        questionIndex = 0;
+        currentTemperature = 21;
+        gameOver = false;
+        gameComplete = false;
+        resultLabel.textContent = "KLIMACHECK";
+        resultCopy.textContent = "Alles im grünen Bereich. Wie geht es der Klasse?";
+        resultFace.textContent = "☺";
+        students.forEach((student) => {
+          student.classList.remove("react-warm", "react-cool");
+        });
+      } else {
+        questionIndex += 1;
+      }
+      renderQuestion();
+      renderClimate();
+      popup.hidden = false;
+      classroom.classList.add("showing-question");
+      openQuestion.hidden = true;
+      openQuestion.setAttribute("aria-expanded", "true");
+      popup.querySelector(".popup-answer").focus();
+    }
+
+    startButton.addEventListener("click", () => {
+      startScreen.hidden = true;
+      main.inert = false;
+      main.removeAttribute("aria-hidden");
+      classroom.classList.add("showing-question");
+      popup.hidden = false;
+      popup.querySelector(".popup-answer").focus();
+    });
+
+    openQuestion.addEventListener("click", openNextQuestion);
+    restartButton.addEventListener("click", openNextQuestion);
+  </script>
+</body>
+</html>
