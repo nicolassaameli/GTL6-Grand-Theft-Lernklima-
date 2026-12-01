@@ -833,6 +833,7 @@
         radial-gradient(ellipse at center, #442434 0, #171526 72%);
     }
     .game-over-screen[hidden] { display: none; }
+    .win-pictogram { display: none; }
     .game-over-card {
       display: grid;
       width: min(1100px, 100%);
@@ -846,6 +847,31 @@
       box-shadow: 14px 14px 0 #090a13;
       text-align: center;
     }
+    .game-over-screen.is-win {
+      background:
+        repeating-linear-gradient(0deg, #79e0b00a 0 3px, transparent 3px 8px),
+        radial-gradient(ellipse at center, #20464b 0, #111b29 72%);
+    }
+    .game-over-screen.is-win .game-over-card {
+      gap: clamp(12px, 2vh, 22px);
+      min-height: min(92vh, 820px);
+      padding: clamp(20px, 4vw, 48px) 24px;
+      border-color: var(--mint);
+      background: #172c35f2;
+    }
+    .game-over-screen.is-win .win-pictogram {
+      display: grid;
+      width: clamp(100px, 16vh, 140px);
+      aspect-ratio: 1;
+      place-items: center;
+      border: 4px solid #111a2b;
+      background: var(--mint);
+      box-shadow: 7px 7px 0 #090a13;
+    }
+    .win-pictogram svg { display: block; width: 88%; height: 88%; image-rendering: pixelated; }
+    .game-over-screen.is-win .game-over-eyebrow { color: var(--mint); }
+    .game-over-screen.is-win .game-over-title { color: var(--mint); }
+    .game-over-screen.is-win .game-over-message { max-width: 860px; }
     .game-over-eyebrow { color: #ffc2a8; font-size: clamp(14px, 2vw, 22px); letter-spacing: 4px; }
     .game-over-title {
       margin: 0;
@@ -1017,6 +1043,15 @@
     <div class="game-over-card">
       <div class="game-over-eyebrow" id="game-over-eyebrow">DAS LERNKLIMA IST</div>
       <h1 class="game-over-title" id="game-over-title">GAME OVER</h1>
+      <div class="win-pictogram" aria-hidden="true">
+        <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17 18h62v39H17z" fill="#f3e8c8" stroke="#142033" stroke-width="5"/>
+          <path d="M22 24h52v19H22z" fill="#b9e8e8"/>
+          <path d="M28 49h40M28 54h40" stroke="#55737b" stroke-width="3"/>
+          <circle cx="69" cy="48" r="2" fill="#ff806b"/>
+          <path d="M27 67c-5 5 5 7 0 12m21-12c-5 5 5 7 0 12m21-12c-5 5 5 7 0 12" fill="none" stroke="#267e91" stroke-linecap="square" stroke-width="4"/>
+        </svg>
+      </div>
       <p class="game-over-message" id="game-over-message"></p>
       <div class="game-over-temperature"><strong id="game-over-temperature">21</strong><span> °C IM KLASSENZIMMER</span></div>
       <button class="restart-button" id="restart-game" type="button">NOCHMAL SPIELEN</button>
@@ -1140,7 +1175,7 @@
         options: [
           { text: "Du haust rein: Die Lernenden dürfen nicht essen, du schon.", effect: 2 },
           { text: "Du verlässt den Unterricht, um draussen zu essen.", effect: 2 },
-          { text: "Du sagst dir: «Reiss dich mal zusammen, ey!»", effect: 2 }
+          { text: "Du sagst dir: «Reiss dich mal zusammen, ey!»", effect: 0 }
         ]
       },
       {
@@ -1192,6 +1227,7 @@
     const startButton = document.querySelector("#start-button");
     const gameOverScreen = document.querySelector("#game-over-screen");
     const gameOverEyebrow = document.querySelector("#game-over-eyebrow");
+    const gameOverTitle = document.querySelector("#game-over-title");
     const gameOverMessage = document.querySelector("#game-over-message");
     const gameOverTemperature = document.querySelector("#game-over-temperature");
     const restartButton = document.querySelector("#restart-game");
@@ -1304,9 +1340,14 @@
         gameOverTemperature.textContent = String(currentTemperature);
       } else if (gameComplete) {
         resultLabel.textContent = "ALLE FRAGEN GESCHAFFT";
-        resultCopy.textContent = "Ihr habt alle sieben Fragen beantwortet und das Lernklima in der Wohlfühlzone gehalten.";
+        resultCopy.textContent = "Der Kanton spendiert deinem Klassenzimmer zur Belohnung eine Klimaanlage!";
         resultFace.textContent = "★";
         openQuestion.textContent = "NOCHMAL SPIELEN";
+        gameOverScreen.classList.add("is-win");
+        gameOverEyebrow.textContent = "ZUR BELOHNUNG FÜR EUCH";
+        gameOverTitle.textContent = "GEWONNEN!";
+        gameOverMessage.textContent = "Der Kanton spendiert deinem Klassenzimmer zur Belohnung eine Klimaanlage!";
+        gameOverTemperature.textContent = String(currentTemperature);
       } else {
         resultLabel.textContent = option.effect === 0 ? "GUTE BALANCE" : "ES WIRD WÄRMER";
         resultCopy.textContent = option.effect === 0
@@ -1324,7 +1365,7 @@
       openQuestion.hidden = false;
       openQuestion.setAttribute("aria-expanded", "false");
       openQuestion.focus();
-      if (gameOver) {
+      if (gameOver || gameComplete) {
         openQuestion.hidden = true;
         gameOverScreen.hidden = false;
         main.inert = true;
@@ -1350,12 +1391,16 @@
       }
       if (gameOver || gameComplete) {
         gameOverScreen.hidden = true;
+        gameOverScreen.classList.remove("is-win");
         main.inert = false;
         main.removeAttribute("aria-hidden");
         questionIndex = 0;
         currentTemperature = 21;
         gameOver = false;
         gameComplete = false;
+        gameOverEyebrow.textContent = "DAS LERNKLIMA IST";
+        gameOverTitle.textContent = "GAME OVER";
+        gameOverMessage.textContent = "";
         resultLabel.textContent = "KLIMACHECK";
         resultCopy.textContent = "Alles im grünen Bereich. Wie geht es der Klasse?";
         resultFace.textContent = "☺";
